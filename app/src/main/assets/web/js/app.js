@@ -3431,6 +3431,12 @@
       const canvas = await renderShareCanvas(shareContext.ref, shareContext.text, shareContext.style);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("no-blob");
+      if (window.AndroidBridge && api && typeof api.copy_image_png === "function") {
+        const res = await api.copy_image_png(canvas.toDataURL("image/png"));
+        if (!(res && res.ok)) throw new Error("native-copy-failed");
+        toast("ምስል ተቀድቷል");
+        return;
+      }
       if (!navigator.clipboard || !window.ClipboardItem) throw new Error("no-clipboard-api");
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       toast("ምስል ተቀድቷል");

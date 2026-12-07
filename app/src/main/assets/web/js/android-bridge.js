@@ -256,6 +256,13 @@
       if (narrow() && navOpen()) { if (!right) closeNav(); return; }
       // 2. word / dictionary panel: swipe right = back, or close
       if (shown("word-popup")) {
+        var tabs = byId("wp-tabs");
+        if (tabs && !tabs.hidden) {
+          var dictTab = tabs.querySelector('[data-tab="dict"]'), concTab = tabs.querySelector('[data-tab="conc"]');
+          var onConc = concTab && concTab.classList.contains("active");
+          if (!right && !onConc && concTab) { concTab.click(); return; }
+          if (right && onConc && dictTab) { dictTab.click(); return; }
+        }
         if (right) {
           var b = byId("wp-back");
           if (b && !b.hidden) b.click();

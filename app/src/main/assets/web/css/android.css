@@ -90,8 +90,19 @@ html.android body { -webkit-user-select: none; user-select: none; -webkit-touch-
 html.android .verse-text, html.android .verse-text *,
 html.android #word-popup, html.android #word-popup *,
 html.android input, html.android textarea, html.android [contenteditable],
-html.android .note-body, html.android .modal-body {
+html.android .note-body {
   -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
 }
 /* verse numbers: tap / long-press / drag to pick verses, never starts a text selection */
 html.android .verse-num { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; padding: 4px 7px; }
+
+/* share dialog: nothing in it is a text selection target */
+html.android #share-backdrop, html.android #share-backdrop * {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* book list: bigger, easier to read */
+html.android .book-row-head { padding: 11px 12px; gap: 12px; align-items: center; }
+html.android .book-row-head .short { font-size: 16px; min-width: 52px; }
+html.android .book-row-head .full { font-size: 18px; }
+html.android .chapter-chip { font-size: 16px; min-width: 46px; min-height: 42px; }

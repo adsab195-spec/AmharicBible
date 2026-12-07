@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
             "pick_usfm_file" -> pickImportFile(id)
             "export_backup" -> exportBackup(id)
             "import_backup" -> importBackup(id)
+            "copy_image_png" -> copyImage(id, args.optString(0))
             "save_image_png" -> saveImage(id, args.optString(0), args.optString(1, "verse.png"))
             "get_reminder_settings" -> worker.execute {
                 val s = py("reminder_state").optJSONObject("value") ?: JSONObject()
@@ -312,6 +313,28 @@ class MainActivity : ComponentActivity() {
                 }
             }
             createPng.launch(name)
+        }
+    }
+
+    /** Puts the PNG on the clipboard (saved to Pictures/AmharicBible so other apps can paste it). */
+    private fun copyImage(id: String, dataUrl: String) = worker.execute {
+        try {
+            val bytes = Base64.decode(dataUrl.substringAfter(',', ""), Base64.DEFAULT)
+            if (bytes.isEmpty() || Build.VERSION.SDK_INT < 29) { respond(id, result("ok" to false, "error" to "unsupported")); return@execute }
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "verse-${System.currentTimeMillis()}.png")
+                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AmharicBible")
+            }
+            val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)!!
+            contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+            runOnUiThread {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newUri(contentResolver, "verse", uri))
+                respond(id, result("ok" to true))
+            }
+        } catch (t: Throwable) {
+            respond(id, result("ok" to false, "error" to "copy_failed", "detail" to (t.message ?: t.toString())))
         }
     }
 

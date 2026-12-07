@@ -1464,11 +1464,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-radius: 3px;
   transition: background 0.1s ease, color 0.1s ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .tap-word:hover {
   background: var(--accent-soft);
   color: var(--accent-strong);
   text-decoration: underline dotted;
   text-underline-offset: 3px;
+}
 }
 
 /* ============================================== note popover: share/tags */
