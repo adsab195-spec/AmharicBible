@@ -16,7 +16,7 @@ android {
         versionName = (project.findProperty("versionName") as String?) ?: "1.0.0"
 
         // Chaquopy's Python 3.12 has no 32-bit builds, so arm64 phones/tablets + x86_64 emulators.
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     // Optional release signing: CI passes these via env vars (see .github/workflows/build.yml).
@@ -66,7 +66,7 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 
     // The databases ship as gzip parts (already compressed) and are unpacked on first launch.
-    androidResources { noCompress += listOf("ttf", "otf", "gz") }
+    androidResources { noCompress += listOf("ttf", "otf", "xz") }
 }
 
 chaquopy {

@@ -4,9 +4,7 @@ import android.content.Context
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import java.io.File
-import java.io.FileNotFoundException
 import java.io.FileOutputStream
-import java.util.zip.GZIPInputStream
 
 /**
  * Owns the embedded Python interpreter and the app's databases.
@@ -31,9 +29,9 @@ object PyHost {
         synchronized(lock) {
             if (started) return
             val app = ctx.applicationContext
+            if (!Python.isStarted()) Python.start(AndroidPlatform(app))
             restoreDb(app, "bible.db", File(app.filesDir, "$DB_DIR/bible.db"))
             restoreDb(app, "dictionary.db", File(app.filesDir, "$DB_DIR/dictionary.db"))
-            if (!Python.isStarted()) Python.start(AndroidPlatform(app))
             Python.getInstance().getModule("android_entry").callAttr("start", app.filesDir.absolutePath)
             started = true
         }
@@ -46,21 +44,17 @@ object PyHost {
             .callAttr("call", method, argsJson).toString()
     }
 
-    /** Rebuilds a database from assets/data/<name>.1.gz, .2.gz ... (gzip members concatenate). */
+    /** Copies assets/data/<name>.xz to cache, then lets Python (lzma) unpack it into private storage. */
     private fun restoreDb(ctx: Context, name: String, dest: File) {
         if (dest.exists() && dest.length() > 0) return
-        dest.parentFile?.mkdirs()
-        val tmp = File(dest.parentFile, dest.name + ".part")
-        var parts = 0
-        FileOutputStream(tmp).use { out ->
-            while (true) {
-                val input = try { ctx.assets.open("data/$name.${parts + 1}.gz") } catch (_: FileNotFoundException) { break }
-                GZIPInputStream(input.buffered(256 * 1024)).use { it.copyTo(out, 256 * 1024) }
-                parts++
+        val tmp = File(ctx.cacheDir, "$name.xz")
+        try {
+            ctx.assets.open("data/$name.xz").use { input ->
+                FileOutputStream(tmp).use { input.copyTo(it, 256 * 1024) }
             }
+            Python.getInstance().getModule("android_entry").callAttr("restore_db", tmp.absolutePath, dest.absolutePath)
+        } finally {
+            tmp.delete()
         }
-        if (parts == 0) { tmp.delete(); throw FileNotFoundException("assets/data/$name.1.gz") }
-        // rename only when complete, so a killed first run can never leave a half database behind
-        if (!tmp.renameTo(dest)) throw IllegalStateException("could not create ${dest.name}")
     }
 }

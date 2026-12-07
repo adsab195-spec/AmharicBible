@@ -19,7 +19,7 @@ app/src/main/
   python/android_entry.py   Android replacement for main.py: same API names/results, JSON dispatcher
   python/*.py               unchanged backend (bible_data, dictionary_lookup, word_aligner, importers ...)
   assets/web/               the UI. js/android-bridge.js recreates window.pywebview.api; css/android.css = phone layout
-  assets/data/*.gz          bible.db / dictionary.db as gzip parts (GitHub's 100 MB file limit)
+  assets/data/*.xz          bible.db / dictionary.db, xz-compressed
   java/app/amharicbible/
     MainActivity.kt         WebView host, JS bridge, file pickers (SAF), print, Back button
     PyHost.kt               starts Python, unpacks the databases on first run

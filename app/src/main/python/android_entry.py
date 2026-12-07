@@ -270,6 +270,18 @@ PUBLIC = {name for name in dir(AndroidApi)
           if not name.startswith("_") and callable(getattr(AndroidApi, name))}
 
 
+def restore_db(xz_path, dest):
+    """Unpack an xz database copied out of the APK by Kotlin. Writes to .part first, renames when complete."""
+    import lzma
+    import shutil
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    tmp = dest + ".part"
+    with lzma.open(xz_path, "rb") as g, open(tmp, "wb") as out:
+        shutil.copyfileobj(g, out, 1 << 20)
+    os.replace(tmp, dest)
+    return True
+
+
 def start(data_dir):
     """Create the single Api instance. Safe to call twice."""
     global _api
