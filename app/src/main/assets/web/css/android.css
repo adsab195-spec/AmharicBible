@@ -22,15 +22,16 @@ html.android button, html.android a, html.android input, html.android select { t
     padding: 8px 10px 6px;
   }
   .tb-left { flex: 1 1 100%; min-width: 0; }
+  /* no overflow clipping here: it hid the font / more drop-down menus */
   .tb-right {
     flex: 1 1 100%;
     min-width: 0;
     gap: 2px;
     justify-content: space-between;
-    overflow-x: auto;
-    scrollbar-width: none;
+    overflow: visible;
   }
-  .tb-right::-webkit-scrollbar { display: none; }
+  .font-family-wrap, .more-wrap { position: relative; }
+  #font-family-menu { right: auto; left: 0; max-height: 60vh; overflow-y: auto; }
   .tb-right > * { flex-shrink: 0; }
   /* translation picker sits on the title row, tools get their own row */
   #reading-toolbar { position: relative; }
@@ -43,7 +44,7 @@ html.android button, html.android a, html.android input, html.android select { t
 
   .menu-panel { max-width: calc(100vw - 16px); }
   #translation-menu { right: 0; left: auto; width: min(340px, calc(100vw - 20px)); }
-  #more-menu, #font-family-menu { right: 0; left: auto; }
+  #more-menu { right: 0; left: auto; }
 
   #content-scroll { padding: 12px 10px 28px; }
   .chapter-card { padding: 22px 16px 30px; border-radius: 18px; }
@@ -66,4 +67,17 @@ html.touch #verses-container, html.touch #parallel-container {
   #word-popup { width: 100vw; border-left: none; }
   #sel-menu { max-width: calc(100vw - 16px); }
   #toast-holder { bottom: 70px; }
+}
+
+/* dim layer behind the book list on phones; tap it to close the list */
+#nav-scrim { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.45); display: none; }
+#nav-scrim.on { display: block; }
+
+/* compare view on phones: each verse shown in both translations, one under the other */
+.parallel-pair { padding: 0 0 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.parallel-pair:last-child { border-bottom: none; }
+.parallel-pair .parallel-col:first-child { border: 0; padding: 0; margin: 0; }
+.parallel-pair .parallel-col + .parallel-col {
+  margin-top: 4px; padding-left: 10px; border-left: 3px solid var(--accent, #E0A83A);
+  font-size: 0.93em; opacity: 0.92;
 }

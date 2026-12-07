@@ -2835,6 +2835,24 @@
     container.hidden = false;
     container.innerHTML = "";
 
+    if (window.innerWidth <= 860 && !data.error) {
+      // phone: one verse at a time, translation A then B underneath
+      container.classList.add("stacked");
+      const bBy = new Map();
+      (data.verses || []).forEach((v) => bBy.set(Number(v.verse), v));
+      (lastChapterData.verses || []).forEach((v) => {
+        const pair = document.createElement("div");
+        pair.className = "parallel-pair";
+        pair.appendChild(buildParallelColumn([v]));
+        const b = bBy.get(Number(v.verse));
+        pair.appendChild(buildParallelColumn(b ? [b] : []));
+        container.appendChild(pair);
+      });
+      applyNoteMarkers();
+      applyHighlightMarkers();
+      return;
+    }
+    container.classList.remove("stacked");
     container.appendChild(buildParallelColumn(lastChapterData.verses));
 
     if (data.error) {

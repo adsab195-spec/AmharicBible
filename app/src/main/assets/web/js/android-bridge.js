@@ -139,6 +139,85 @@
     });
   }
 
+
+  /* ---------------------------------------------------------- gestures */
+  // Swipe left/right anywhere = next/previous chapter; swipe right in the word panel = back (or close);
+  // swipe right from the left screen edge opens the book list; swipe left on the open list (or tap outside) closes it.
+  (function () {
+    var sx = 0, sy = 0, st = 0, target = null, tracking = false;
+    var byId = function (id) { return document.getElementById(id); };
+    var shown = function (id) { var n = byId(id); return !!n && !n.hidden; };
+    var rail = byId("nav-rail");
+    var narrow = function () { return window.innerWidth <= 980; };
+    var navOpen = function () { return rail && !rail.classList.contains("collapsed"); };
+
+    // dim layer behind the book list; tapping it closes the list
+    var scrim = document.createElement("div");
+    scrim.id = "nav-scrim";
+    document.body.appendChild(scrim);
+    var syncScrim = function () { scrim.classList.toggle("on", narrow() && navOpen()); };
+    var closeNav = function () { if (navOpen()) byId("toggle-nav-btn").click(); };
+    var openNav = function () { if (!navOpen()) byId("toggle-nav-btn").click(); };
+    if (rail) new MutationObserver(syncScrim).observe(rail, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", syncScrim);
+    scrim.addEventListener("click", closeNav);
+    syncScrim();
+
+    var inScrollableX = function (n) {
+      for (; n && n !== document.body; n = n.parentElement) {
+        if (n.scrollWidth > n.clientWidth + 4) {
+          var ox = getComputedStyle(n).overflowX;
+          if (ox === "auto" || ox === "scroll") return true;
+        }
+      }
+      return false;
+    };
+
+    document.addEventListener("touchstart", function (e) {
+      tracking = e.touches.length === 1;
+      if (!tracking) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); target = e.target;
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { tracking = false; }, { passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700) return;
+      var right = dx > 0;
+      var sel = window.getSelection && window.getSelection().toString();
+      if (sel) return;
+      if (target && target.closest && target.closest("input, textarea, select")) return;
+
+      // 1. book list open: swipe left closes it
+      if (narrow() && navOpen()) { if (!right) closeNav(); return; }
+      // 2. word / dictionary panel: swipe right = back, or close
+      if (shown("word-popup")) {
+        if (right) {
+          var b = byId("wp-back");
+          if (b && !b.hidden) b.click();
+          else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        }
+        return;
+      }
+      // 3. any other open overlay / menu: leave gestures alone
+      var blockers = ["import-backdrop", "about-backdrop", "plan-backdrop", "share-backdrop", "print-backdrop",
+        "reminder-backdrop", "sel-menu", "note-popover", "note-anchor-popover", "translation-menu", "more-menu",
+        "parallel-pick-menu", "font-family-menu"];
+      for (var i = 0; i < blockers.length; i++) if (shown(blockers[i])) return;
+      var drawer = byId("drawer");
+      if (drawer && drawer.classList.contains("open")) return;
+      if (inScrollableX(target)) return;
+      // 4. swipe right from the left edge opens the book list
+      if (right && sx < 56 && narrow()) { openNav(); return; }
+      // 5. change chapter
+      var btn = byId(right ? "prev-chapter-btn" : "next-chapter-btn");
+      if (btn && !btn.disabled) btn.click();
+    }, { passive: true });
+  })();
+
   /* ------------------------------------------------------------ misc */
   // Anything that looks like <a download> inside a WebView is inert; the app
   // already routes its downloads through api.save_image_png().
