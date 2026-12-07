@@ -140,6 +140,66 @@
   }
 
 
+  /* ------------------------------------------- verse-number multi-select */
+  // Long-press a verse number (then drag over others) to start picking verses; once any verse is picked,
+  // a plain tap on a number adds / removes it. Uses the same code path as Ctrl+click on desktop.
+  (function () {
+    var timer = null, active = false, startEl = null, seen = null;
+    var numAt = function (x, y) {
+      var n = document.elementFromPoint(x, y);
+      return n && n.closest ? n.closest(".verse-num") : null;
+    };
+    var toggle = function (num) {
+      num.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+    };
+    var anySelected = function () { return !!document.querySelector(".verse.selected"); };
+
+    document.addEventListener("touchstart", function (e) {
+      var num = e.target.closest && e.target.closest(".verse-num");
+      if (!num || e.touches.length !== 1) return;
+      startEl = num; seen = new Set(); active = false;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        active = true; window.__vnumDrag = true;
+        seen.add(num);
+        toggle(num);
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 380);
+    }, { passive: true });
+
+    document.addEventListener("touchmove", function (e) {
+      if (!startEl) return;
+      var t = e.touches[0];
+      if (!active) { // finger moved before the long-press fired: it's a scroll, not a pick
+        var r = startEl.getBoundingClientRect();
+        if (Math.abs(t.clientX - (r.left + r.width / 2)) > 14 || Math.abs(t.clientY - (r.top + r.height / 2)) > 14) {
+          clearTimeout(timer); startEl = null;
+        }
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      var n = numAt(t.clientX, t.clientY);
+      if (n && !seen.has(n)) { seen.add(n); toggle(n); }
+    }, { passive: false });
+
+    var finish = function () {
+      clearTimeout(timer);
+      var was = active;
+      startEl = null; active = false;
+      if (was) { window.__vnumSuppressClick = true; setTimeout(function () { window.__vnumSuppressClick = false; window.__vnumDrag = false; }, 350); }
+    };
+    document.addEventListener("touchend", finish, { passive: true });
+    document.addEventListener("touchcancel", finish, { passive: true });
+
+    // capture phase: swallow the click that follows a long-press; turn plain taps into toggles while picking
+    document.addEventListener("click", function (e) {
+      var num = e.target.closest && e.target.closest(".verse-num");
+      if (!num || e.ctrlKey) return;
+      if (window.__vnumSuppressClick) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      if (anySelected()) { e.stopImmediatePropagation(); e.preventDefault(); toggle(num); }
+    }, true);
+  })();
+
   /* ---------------------------------------------------------- gestures */
   // Swipe left/right anywhere = next/previous chapter; swipe right in the word panel = back (or close);
   // swipe right from the left screen edge opens the book list; swipe left on the open list (or tap outside) closes it.
@@ -183,6 +243,7 @@
     document.addEventListener("touchend", function (e) {
       if (!tracking) return;
       tracking = false;
+      if (window.__vnumDrag || document.querySelector(".verse.selected")) return;
       var t = e.changedTouches[0];
       var dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700) return;
