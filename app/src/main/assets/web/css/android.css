@@ -1,0 +1,69 @@
+/* android.css — touch / small-screen adjustments for the Android app.
+   Loaded after style.css; only overrides, never replaces. */
+
+html { -webkit-text-size-adjust: 100%; }
+html.android, html.android body { overscroll-behavior: none; }
+html.android * { -webkit-tap-highlight-color: transparent; }
+html.android button, html.android a, html.android input, html.android select { touch-action: manipulation; }
+
+/* the address-bar-free WebView: dvh follows the real visible height */
+#app-shell { height: 100vh; height: 100dvh; width: 100%; }
+@media (max-width: 980px) {
+  #nav-rail, #drawer { height: 100vh; height: 100dvh; }
+  #nav-rail { z-index: 60; max-width: 86vw; }
+}
+
+/* ------------------------------------------------ phone-width toolbar */
+@media (max-width: 640px) {
+  #reading-toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    column-gap: 8px;
+    padding: 8px 10px 6px;
+  }
+  .tb-left { flex: 1 1 100%; min-width: 0; }
+  .tb-right {
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 2px;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tb-right::-webkit-scrollbar { display: none; }
+  .tb-right > * { flex-shrink: 0; }
+  /* translation picker sits on the title row, tools get their own row */
+  #reading-toolbar { position: relative; }
+  .translation-wrap { position: absolute; top: 7px; right: 10px; z-index: 2; }
+  .tb-left { padding-right: 150px; box-sizing: border-box; }
+  .pill-btn { max-width: 140px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .font-stepper { display: flex; align-items: center; }
+  #chapter-book-name { font-size: 17px; }
+
+  .menu-panel { max-width: calc(100vw - 16px); }
+  #translation-menu { right: 0; left: auto; width: min(340px, calc(100vw - 20px)); }
+  #more-menu, #font-family-menu { right: 0; left: auto; }
+
+  #content-scroll { padding: 12px 10px 28px; }
+  .chapter-card { padding: 22px 16px 30px; border-radius: 18px; }
+}
+
+/* the reader should never scroll sideways */
+#content-scroll, #verses-container, .chapter-card { max-width: 100%; overflow-wrap: anywhere; }
+
+/* touch: bigger hit areas for small controls */
+html.touch .menu-action, html.touch .font-item, html.touch .translation-item { min-height: 44px; }
+html.touch .verse-num { padding: 4px 6px; margin: -4px -2px; }
+
+/* the selection menu replaces the system Copy/Share bubble in the reader */
+html.touch #verses-container, html.touch #parallel-container {
+  -webkit-touch-callout: none;
+}
+
+/* full-width bottom sheet feel for the word-study panel and modals */
+@media (max-width: 640px) {
+  #word-popup { width: 100vw; border-left: none; }
+  #sel-menu { max-width: calc(100vw - 16px); }
+  #toast-holder { bottom: 70px; }
+}

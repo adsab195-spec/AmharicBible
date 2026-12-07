@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<!-- Sets the saved theme on <html> before the stylesheet/content paint, so
+     dark-mode users never see a flash of the light background on startup.
+     This file is (re)written by main.py from the saved setting every launch. -->
+<script src="js/theme-boot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>የአማርኛ መጽሐፍ ቅዱስ</title>
+<link rel="icon" type="image/png" href="bible.png" />
+<link rel="shortcut icon" type="image/png" href="bible.png" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/android.css" />
+</head>
+<body>
+
+<div id="app-shell">
+
+  <!-- ============================ LEFT: book navigator ============================ -->
+  <aside id="nav-rail">
+    <div class="nav-brand" id="nav-brand-btn" title="ስለ መተግበሪያው" role="button" tabindex="0">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="bible.png" alt="" width="22" height="22" />
+      </span>
+      <div class="brand-text">
+        <span class="brand-title">መጽሐፍ ቅዱስ</span>
+        <span class="brand-sub">Bible Reader</span>
+      </div>
+    </div>
+
+    <div class="nav-search">
+      <span class="search-icon"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.8.3L21 21.5"/></svg></span>
+      <input id="nav-search-input" type="text" placeholder="ፈልግ ወይም ዘልለህ ግባ (ለምሳሌ፦ ዮሐ 3)…" autocomplete="off" spellcheck="false" />
+    </div>
+    <div id="jump-suggestion" class="jump-suggestion" hidden></div>
+
+    <nav id="nav-list" aria-label="የመጻሕፍት ዝርዝር"></nav>
+  </aside>
+
+  <!-- ============================ CENTER: reading pane ============================ -->
+  <main id="reading-pane">
+
+    <header id="reading-toolbar">
+      <div class="tb-left">
+        <button id="toggle-nav-btn" class="icon-btn" title="መጻሕፍት አሳይ/ደብቅ" aria-label="መጻሕፍት አሳይ/ደብቅ">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg>
+        </button>
+        <div id="chapter-title">
+          <span id="chapter-book-name">—</span>
+          <span id="chapter-number"></span>
+        </div>
+      </div>
+
+      <div class="tb-right">
+        <div class="translation-wrap">
+          <button id="translation-btn" class="pill-btn" title="ትርጉም ምረጥ">
+            <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6h9M8.5 4v2m2.5 6c-3.5 3.5-5 4-7 5m1-5c1.5 2.5 3 4.5 6 6m2.6-2.4L18 21m-4.1-9 4.1 9m2-6.5 3 6.5"/></svg>
+            <span id="translation-label">አማርኛ</span>
+            <svg class="chev" viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div id="translation-menu" class="menu-panel" hidden>
+            <div class="menu-title">ትርጉሞች <span class="menu-title-en">Translations</span></div>
+            <div id="translation-list"></div>
+            <div class="menu-divider"></div>
+            <button id="open-import-btn" class="menu-action">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V4m0 11 4-4m-4 4-4-4M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg>
+              ትርጉም አስገባ <span class="hint">USFM / ZIP / ZBL</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="font-stepper" title="የፊደል መጠን">
+          <button id="font-dec" class="icon-btn" aria-label="ፊደል አሳንስ"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M5 11h14v2H5v-2Z"/></svg></button>
+          <button id="font-inc" class="icon-btn" aria-label="ፊደል አግዝፍ"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg></button>
+        </div>
+
+        <div class="font-family-wrap">
+          <button id="font-family-btn" class="icon-btn" title="የፊደል ቅርፅ" aria-label="የፊደል ቅርፅ">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M9.4 4h3.2l5.6 16h-2.7l-1.4-4.2H8.1L6.7 20H4L9.4 4Zm-.5 9.6h4.2L11 6.9 8.9 13.6Z"/></svg>
+          </button>
+          <div id="font-family-menu" class="menu-panel" hidden></div>
+        </div>
+
+        <button id="parallel-toggle-btn" class="icon-btn" title="ትይዩ እይታ" aria-label="ትይዩ እይታ">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16M20 4v16M8 8h3m-3 4h3m-3 4h3m5-8h3m-3 4h3m-3 4h3"/></svg>
+        </button>
+
+        <button id="reading-plan-btn" class="icon-btn" title="የንባብ ዕቅድ" aria-label="የንባብ ዕቅድ">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5.5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5.5Zm0 4.5h16M8 3v3m8-3v3m-7 7.5 1.6 1.6L14 12.5"/></svg>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" title="ገጽታ ቀይር" aria-label="ገጽታ ቀይር">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M20.3 14.5A8.5 8.5 0 0 1 9.5 3.7 8.5 8.5 0 1 0 20.3 14.5Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-13a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1Zm0 13a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1Zm8-5a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1ZM6 12a1 1 0 0 1-1 1H4a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1Zm11.7-6.7a1 1 0 0 1 0 1.4l-.7.7a1 1 0 1 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0ZM8.4 15.6a1 1 0 0 1 0 1.4l-.7.7a1 1 0 1 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0Zm9.3 0 .7.7a1 1 0 1 1-1.4 1.4l-.7-.7a1 1 0 1 1 1.4-1.4ZM8.4 8.4 7.7 9.1A1 1 0 1 1 6.3 7.7L7 7a1 1 0 0 1 1.4 1.4Z"/></svg>
+        </button>
+
+        <div class="more-wrap">
+          <button id="more-btn" class="icon-btn" title="ተጨማሪ" aria-label="ተጨማሪ">
+            <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M6 10.5a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Zm6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/></svg>
+          </button>
+          <div id="more-menu" class="menu-panel" hidden>
+            <button id="print-export-btn" class="menu-action">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4.5A1.5 1.5 0 0 1 3 16.5v-5A1.5 1.5 0 0 1 4.5 10h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H18m-12 0v4h12v-4m-12 0h12"/></svg>
+              አትም / PDF <span class="hint">Print</span>
+            </button>
+            <button id="reminder-toggle-btn" class="menu-action">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0-6 6c0 4.5-2 6-2 6h16s-2-1.5-2-6a6 6 0 0 0-6-6Zm-1.7 15a1.8 1.8 0 0 0 3.4 0"/></svg>
+              የዕለት ማስታወሻ <span class="hint" id="reminder-status">ጠፍቷል</span>
+            </button>
+            <div class="menu-divider"></div>
+            <button id="backup-export-btn" class="menu-action">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 4v11m0 0 4-4m-4 4-4-4M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg>
+              Backup <span class="hint">ምትኬ አስቀምጥ</span>
+            </button>
+            <button id="backup-import-btn" class="menu-action">
+              <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V4m0 11 4-4m-4 4-4-4M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg>
+              Restore <span class="hint">ምትኬ መልስ</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="toggle-drawer-btn" class="icon-btn" title="ምልክቶች" aria-label="ምልክቶች">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 3.8h12a1 1 0 0 1 1 1V21l-7-3.6L5 21V4.8a1 1 0 0 1 1-1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="content-scroll">
+      <div id="verse-of-day" class="votd-banner" hidden>
+        <div class="votd-side">
+          <span class="votd-label">የዕለቱ ቃል</span>
+          <span class="votd-ref"></span>
+        </div>
+        <div class="votd-text"></div>
+        <button class="votd-dismiss icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+
+      <div id="chapter-flag-banner" class="flag-banner" hidden>
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M12 2 1.5 20.5h21L12 2Zm0 5.5a1 1 0 0 1 1 1V13a1 1 0 1 1-2 0V8.5a1 1 0 0 1 1-1Zm0 6.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></svg>
+        <span>ማሳሰቢያ፦ በዚህ ምዕራፍ ከምንጩ በተነሣ አንዳንድ ጥቅሶች ላይገኙ ስለሚችሉ የቁጥር አሰጣጡ ከታተሙ መጻሕፍት ጋር ትንሽ ልዩነት ሊኖረው ይችላል።</span>
+      </div>
+
+      <div id="parallel-bar" class="parallel-bar" hidden>
+        <span class="parallel-label">ከ<b id="parallel-col-a-name"></b> ጋር በማነጻጸር፦</span>
+        <button id="parallel-pick-btn" class="pill-btn small"><span id="parallel-col-b-name">ትርጉም ምረጥ</span>
+          <svg class="chev" viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="parallel-pick-menu" class="menu-panel" hidden></div>
+        <button id="parallel-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+
+      <article id="scripture-card" class="chapter-card">
+        <div class="chapter-card-head">
+          <div class="chapter-card-book" id="card-book-name">—</div>
+          <div class="chapter-card-num" id="card-chapter-num"></div>
+        </div>
+        <div id="verses-container" aria-live="polite"></div>
+        <div id="parallel-container" class="parallel-container" hidden></div>
+      </article>
+
+      <div id="search-results" hidden></div>
+    </div>
+
+    <div id="multi-select-bar" class="multi-select-bar" hidden>
+      <span id="multi-select-count"></span>
+      <button id="multi-select-share-btn" class="btn-primary">
+        <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6.5a2.7 2.7 0 1 0-2.65-3.2M15 6.5a2.7 2.7 0 0 1-2.65 3.2m2.65-3.2L9.35 9.7M9 12a2.7 2.7 0 1 1-2.65-3.2M9 12a2.7 2.7 0 0 0-2.65-3.2M9 12l5.35 3.2M12.35 15.2a2.7 2.7 0 1 0 2.65 3.2 2.7 2.7 0 0 0-2.65-3.2Z"/></svg>
+        አጋራ <span class="hint">Share</span>
+      </button>
+      <button id="multi-select-clear-btn" class="btn-ghost">አጽዳ <span class="hint">Clear</span></button>
+    </div>
+
+    <footer id="chapter-nav">
+      <button id="prev-chapter-btn" class="chapter-nav-btn">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14.5 6 8.5 12l6 6"/></svg>
+        ቀዳሚ
+      </button>
+      <div id="chapter-progress"></div>
+      <button id="next-chapter-btn" class="chapter-nav-btn">
+        ቀጣይ
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9.5 6 6 6-6 6"/></svg>
+      </button>
+    </footer>
+  </main>
+
+  <!-- ============================ RIGHT: bookmarks drawer ============================ -->
+  <aside id="drawer">
+    <div class="drawer-header">
+      <span class="drawer-title">ምልክቶች</span>
+      <button id="close-drawer-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="bookmark-tag-bar" class="bookmark-tag-bar" hidden></div>
+    <div id="bookmark-list"></div>
+  </aside>
+
+</div>
+
+<!-- floating: note popover -->
+<div id="note-popover" hidden>
+  <div class="note-popover-head">
+    <span class="note-popover-ref"></span>
+    <span class="note-popover-head-actions">
+      <button class="note-share-toggle icon-btn" title="ማጋራት" aria-label="ማጋራት">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6.5a2.7 2.7 0 1 0-2.65-3.2M15 6.5a2.7 2.7 0 0 1-2.65 3.2m2.65-3.2L9.35 9.7M9 12a2.7 2.7 0 1 1-2.65-3.2M9 12a2.7 2.7 0 0 0-2.65-3.2M9 12l5.35 3.2M12.35 15.2a2.7 2.7 0 1 0 2.65 3.2 2.7 2.7 0 0 0-2.65-3.2Z"/></svg>
+      </button>
+      <button class="note-bookmark-toggle" title="ምልክት"></button>
+    </span>
+  </div>
+  <div class="note-highlight-row" id="note-highlight-row" title="ማድመቂያ ቀለም">
+    <button class="hl-swatch" data-color="none" aria-label="ማድመቂያ አጥፋ"></button>
+    <button class="hl-swatch" data-color="yellow" aria-label="ቢጫ"></button>
+    <button class="hl-swatch" data-color="green" aria-label="አረንጓዴ"></button>
+    <button class="hl-swatch" data-color="blue" aria-label="ሰማያዊ"></button>
+    <button class="hl-swatch" data-color="pink" aria-label="ሮዝ"></button>
+    <button class="hl-swatch" data-color="purple" aria-label="ወይን ጠጅ"></button>
+    <button class="hl-swatch" data-color="orange" aria-label="ብርቱካናማ"></button>
+  </div>
+  <div class="note-tag-row" id="note-tag-row">
+    <div class="note-tag-chips" id="note-tag-chips"></div>
+    <input id="note-tag-input" type="text" placeholder="+ መለያ (ለምሳሌ፦ ጸሎት)…" autocomplete="off" />
+  </div>
+  <textarea id="note-textarea" placeholder="ማስታወሻ ጻፍ…"></textarea>
+  <div class="note-popover-actions">
+    <button id="note-delete-btn" class="btn-ghost">አጥፋ</button>
+    <button id="note-save-btn" class="btn-primary">አስቀምጥ</button>
+  </div>
+</div>
+
+<!-- floating: right-click menu for selected text (highlight / share / star / copy) -->
+<div id="sel-menu" hidden role="menu" aria-label="የተመረጠ ጽሑፍ">
+  <div class="note-popover-head">
+    <span class="note-popover-ref" id="sel-menu-ref"></span>
+    <span class="note-popover-head-actions">
+      <button class="icon-btn" id="sel-copy-btn" title="ቅዳ · Copy" aria-label="ቅዳ">
+        <svg viewBox="0 0 24 24" width="15" height="15"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></g></svg>
+      </button>
+      <button class="icon-btn" id="sel-share-btn" title="ማጋራት" aria-label="ማጋራት">
+        <svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6.5a2.7 2.7 0 1 0-2.65-3.2M15 6.5a2.7 2.7 0 0 1-2.65 3.2m2.65-3.2L9.35 9.7M9 12a2.7 2.7 0 1 1-2.65-3.2M9 12a2.7 2.7 0 0 0-2.65-3.2M9 12l5.35 3.2M12.35 15.2a2.7 2.7 0 1 0 2.65 3.2 2.7 2.7 0 0 0-2.65-3.2Z"/></svg>
+      </button>
+      <button class="note-bookmark-toggle" id="sel-star-btn" title="ምልክት"></button>
+    </span>
+  </div>
+  <div class="note-highlight-row" id="sel-highlight-row" title="ማድመቂያ ቀለም">
+    <button class="hl-swatch" data-color="none" aria-label="ማድመቂያ አጥፋ"></button>
+    <button class="hl-swatch" data-color="yellow" aria-label="ቢጫ"></button>
+    <button class="hl-swatch" data-color="green" aria-label="አረንጓዴ"></button>
+    <button class="hl-swatch" data-color="blue" aria-label="ሰማያዊ"></button>
+    <button class="hl-swatch" data-color="pink" aria-label="ሮዝ"></button>
+    <button class="hl-swatch" data-color="purple" aria-label="ወይን ጠጅ"></button>
+    <button class="hl-swatch" data-color="orange" aria-label="ብርቱካናማ"></button>
+  </div>
+</div>
+
+<!-- floating: import modal -->
+<div id="import-backdrop" hidden>
+  <div id="import-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title">ትርጉም አስገባ</span>
+      <button id="import-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <div class="modal-body" id="import-step-pick">
+      <p class="modal-desc">
+        የUSFM ፋይሎች ያሉ <b>.zip</b> ወይም አንድ <b>.usfm</b> ፋይል ምረጥ።
+        <span class="modal-desc-en">Import a translation: choose a ZIP containing USFM files, or a single .usfm file. The books are detected automatically from their <b>\id</b> codes.</span>
+      </p>
+      <button id="import-file-btn" class="btn-primary btn-big">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 15V4m0 11 4-4m-4 4-4-4M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg>
+        ፋይል ምረጥ…
+      </button>
+      <div class="modal-hint">.zip · .usfm · .sfm</div>
+    </div>
+
+    <div class="modal-body" id="import-step-fields" hidden>
+      <label class="field">
+        <span>የትርጉም ስም <i>(Name)</i></span>
+        <input id="import-name-input" type="text" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>ቋንቋ <i>(Language)</i></span>
+        <input id="import-lang-input" type="text" placeholder="English · Amharic · …" autocomplete="off" />
+      </label>
+      <div id="import-summary" class="import-summary" hidden></div>
+      <div class="modal-actions">
+        <button id="import-cancel-btn" class="btn-ghost">ተው</button>
+        <button id="import-confirm-btn" class="btn-primary">አስገባ</button>
+      </div>
+    </div>
+
+    <div class="modal-body" id="import-step-progress" hidden>
+      <div class="progress-track"><div class="progress-bar" id="import-progress-bar"></div></div>
+      <div class="progress-label" id="import-progress-label">በመጫን ላይ…</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-holder"></div>
+
+<!-- floating: return to where the reader jumped from (concordance hit, cross-reference ...) -->
+<div id="return-chip" hidden>
+  <button type="button" id="return-chip-btn" title="Alt+←"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span id="return-chip-label"></span></button>
+  <button type="button" id="return-chip-x" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="11" height="11"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<!-- docked on the right: tap-word study panel (dictionary + concordance) -->
+<div id="word-popup" hidden>
+  <div class="wp-head">
+    <button class="wp-back icon-btn" id="wp-back" type="button" hidden aria-label="ተመለስ · Back" title="ተመለስ · Back (Alt+←)"><svg viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/></svg></button>
+    <span class="wp-ref" id="wp-ref"></span>
+    <span class="wp-source" id="wp-source"></span>
+    <button class="wp-close icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="wp-body">
+    <div class="wp-tabs" id="wp-tabs" hidden>
+      <button type="button" class="wp-tab active" data-tab="dict">መዝገበ ቃላት <span>Dictionary</span> <i id="wp-dict-count"></i></button>
+      <button type="button" class="wp-tab" data-tab="conc">ጥቅሶች <span>Concordance</span> <i id="wp-tab-conc-count"></i></button>
+    </div>
+    <div class="wp-dict" id="wp-dict" hidden>
+      <input type="search" id="dict-q" class="dict-q" placeholder="መዝገበ ቃላት ፈልግ · Search the dictionary (e.g. Isaac, grace)" autocomplete="off" />
+      <div class="dict-list" id="wp-dict-list"></div>
+    </div>
+    <div class="wp-conc" id="wp-conc" hidden>
+      <div class="wp-conc-head">
+        <span class="wp-conc-word" id="wp-conc-word"></span>
+        <span class="wp-conc-strong" id="wp-conc-strong"></span>
+        <span class="wp-conc-count" id="wp-conc-count"></span>
+      </div>
+      <div class="wp-conc-list" id="wp-conc-list"></div>
+    </div>
+  </div>
+  <div class="wp-foot">
+    <span class="wp-hint" id="wp-hint"></span>
+    <button class="wp-search-link" type="button">በፍለጋ ክፈት <span>search</span></button>
+  </div>
+</div>
+
+<!-- floating: footnote / cross-reference popover -->
+<div id="note-anchor-popover" hidden>
+  <div class="note-anchor-head">
+    <span class="note-anchor-kind"></span>
+    <button class="note-anchor-close icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="note-anchor-body"></div>
+</div>
+
+<!-- floating: About modal -->
+<div id="about-backdrop" hidden>
+  <div id="about-modal" role="dialog" aria-modal="true">
+    <button id="about-close-btn" class="icon-btn about-close" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <img src="bible.png" alt="" width="52" height="52" class="about-icon" />
+    <div class="about-title">የአማርኛ መጽሐፍ ቅዱስ</div>
+    <div class="about-sub">Amharic Bible Reader</div>
+    <div class="about-version" id="about-version">v1.2</div>
+    <p class="about-desc">
+      ይህ መተግበሪያ ሙሉ በሙሉ ነጻ ነው፣ ያለምንም ክፍያ ወይም ማስታወቂያ።
+      <br />
+      በ<b id="about-developer">Abenezer Wondimu, ADS</b> የተሠራ።
+    </p>
+    <p class="about-desc-en">
+      This app is completely free to use — no cost, no ads.
+      Developed by <b>Abenezer Wondimu, ADS</b>.
+    </p>
+  </div>
+</div>
+
+<!-- floating: Reading plan modal -->
+<div id="plan-backdrop" hidden>
+  <div id="plan-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title">የንባብ ዕቅድ <span class="modal-title-en">Reading Plans</span></span>
+      <button id="plan-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <div class="modal-body" id="plan-step-list">
+      <div id="plan-list"></div>
+    </div>
+
+    <div class="modal-body" id="plan-step-detail" hidden>
+      <button id="plan-back-btn" class="btn-ghost plan-back">← ወደ ዕቅዶች</button>
+      <div class="plan-detail-head">
+        <div class="plan-detail-name" id="plan-detail-name"></div>
+        <div class="plan-detail-desc" id="plan-detail-desc"></div>
+        <div class="progress-track"><div class="progress-bar" id="plan-progress-bar"></div></div>
+        <div class="plan-progress-label" id="plan-progress-label"></div>
+      </div>
+      <div id="plan-days"></div>
+    </div>
+  </div>
+</div>
+
+<!-- floating: verse share modal -->
+<div id="share-backdrop" hidden>
+  <div id="share-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title">ጥቅስ አጋራ <span class="modal-title-en">Share verse</span></span>
+      <button id="share-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="share-card-preview" class="share-card-preview">
+        <div class="share-card-quote" id="share-card-quote">"</div>
+        <div class="share-card-rule" id="share-card-rule"></div>
+        <div id="share-card-text" class="share-card-text"></div>
+        <div id="share-card-ref" class="share-card-ref"></div>
+        <div id="share-card-brand" class="share-card-brand">የአማርኛ መጽሐፍ ቅዱስ</div>
+      </div>
+      <div id="share-style-row" class="share-style-row"></div>
+      <div class="modal-actions share-actions">
+        <button id="share-copy-text-btn" class="btn-ghost">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 8V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H16m-8-8h9.5A1.5 1.5 0 0 1 19 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 7 18.5v-9A1.5 1.5 0 0 1 8.5 8Z"/></svg>
+          ጽሑፍ ቅዳ
+        </button>
+        <button id="share-copy-image-btn" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11Zm0 9 4.5-4.5 3 3L16 9.5 20 13.5"/></svg>
+          ምስል ቅዳ
+        </button>
+        <button id="share-download-image-btn" class="btn-ghost" title="ምስል እንደ ፋይል አውርድ">
+          <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4-4m-4 4-4-4M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg>
+          አውርድ
+        </button>
+      </div>
+      <div class="modal-hint" id="share-hint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- floating: print / export modal -->
+<div id="print-backdrop" hidden>
+  <div id="print-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title">አትም / PDF <span class="modal-title-en">Print / Export</span></span>
+      <button id="print-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">
+        ምን ማተም ትፈልጋለህ?
+        <span class="modal-desc-en">Choose what to print. Your system's print dialog lets you "Save as PDF" instead of printing on paper.</span>
+      </p>
+      <label class="print-option">
+        <input type="radio" name="print-scope" value="chapter" checked />
+        <span>የአሁኑ ምዕራፍ <i id="print-scope-chapter-label"></i></span>
+      </label>
+      <label class="print-option">
+        <input type="radio" name="print-scope" value="bookmarks" />
+        <span>ምልክት የተደረገባቸው ጥቅሶች <i id="print-scope-bookmarks-label"></i></span>
+      </label>
+      <label class="print-option">
+        <input type="radio" name="print-scope" value="plan" />
+        <span>የአሁኑ የንባብ ዕቅድ <i id="print-scope-plan-label"></i></span>
+      </label>
+      <div class="modal-actions">
+        <button id="print-cancel-btn" class="btn-ghost">ተው</button>
+        <button id="print-confirm-btn" class="btn-primary">አትም…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- print-only content; hidden on screen, shown via @media print -->
+<div id="print-area"></div>
+
+<!-- floating: daily reminder settings modal -->
+<div id="reminder-backdrop" hidden>
+  <div id="reminder-modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <span class="modal-title">የዕለት ማስታወሻ <span class="modal-title-en">Daily reminder</span></span>
+      <button id="reminder-close-btn" class="icon-btn" aria-label="ዝጋ"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">
+        በተመረጠው ሰዓት በየቀኑ የስርዓት ማሳወቂያ ይደርስዎታል — መተግበሪያው ዝግ ቢሆንም እንኳ።
+        <span class="modal-desc-en">Fires a system-level notification once a day at the time you choose — even while the app is closed. Turning it off also stops it from running in the background.</span>
+      </p>
+
+      <label class="switch-row" id="reminder-switch-row">
+        <span class="switch-row-label">የዕለት ማስታወሻ አብራ <i>Enable reminder</i></span>
+        <span class="switch">
+          <input type="checkbox" id="reminder-enabled-input" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </span>
+      </label>
+
+      <label class="field" id="reminder-time-field">
+        <span>ሰዓት <i>(Time)</i></span>
+        <div class="time-input-row">
+          <input id="reminder-time-input" type="time" />
+          <button type="button" id="reminder-now-btn" class="btn-now" title="የአሁኑን ሰዓት ተጠቀም / Use current time">
+            አሁን <span id="reminder-now-clock">--:--</span>
+          </button>
+        </div>
+      </label>
+
+      <div class="modal-hint" id="reminder-hint"></div>
+
+      <div class="modal-actions">
+        <button id="reminder-cancel-btn" class="btn-ghost">ተው</button>
+        <button id="reminder-save-btn" class="btn-primary">አስቀምጥ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/android-bridge.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

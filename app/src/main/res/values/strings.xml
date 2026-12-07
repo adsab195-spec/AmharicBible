@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">መጽሐፍ ቅዱስ</string>
+    <string name="loading_first">መጽሐፍ ቅዱስ በመዘጋጀት ላይ… (የመጀመሪያ ጊዜ ብቻ)</string>
+    <string name="loading">በመጫን ላይ…</string>
+    <string name="channel_name">የዕለት ንባብ</string>
+    <string name="channel_desc">Daily Bible reading reminder</string>
+    <string name="save_failed">ማስቀመጥ አልተቻለም</string>
+</resources>
