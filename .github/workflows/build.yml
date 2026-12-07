@@ -116,10 +116,22 @@ jobs:
             echo "KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}" >> "$GITHUB_ENV"
           fi
 
+      - name: Check data files (fails if old .gz leftovers are in the repo)
+        run: |
+          ls -l app/src/main/assets/data
+          if ls app/src/main/assets/data/*.gz >/dev/null 2>&1; then
+            echo "::error::Old .gz database files are still in app/src/main/assets/data - delete them from the repo (they double the APK size)."
+            exit 1
+          fi
+
       - name: Build debug + release APKs
         run: |
           gradle :app:assembleDebug :app:assembleRelease --no-daemon \
             -PversionName=${{ steps.ver.outputs.version }} -PversionCode=${{ steps.ver.outputs.code }}
+
+      - name: Show what is inside the release APK (largest files)
+        run: |
+          unzip -lv app/build/outputs/apk/release/app-release.apk | sort -k1 -n -r | head -15
 
       - name: Name the APKs
         run: |
